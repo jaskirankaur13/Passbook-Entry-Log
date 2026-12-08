@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <limits>
+#include <cctype>
 using namespace std;
 
 // Entry Structure
@@ -14,6 +15,27 @@ struct Entry
     char type;       // D = Deposit, W = Withdrawal
     double amount;
 };
+
+// Function to get positive input
+double getPositiveNumber(string message)
+{
+    double value;
+
+    while (true)
+    {
+        cout << message;
+
+        if (cin >> value && value > 0)
+            break;
+
+        cout << "Enter a valid positive number!\n";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    }
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    return value;
+}
 
 // Function to post one entry
 void post(const Entry &e)
@@ -41,6 +63,72 @@ void post(const vector<Entry> &entries)
     }
 }
 
+// Function to calculate current balance from file
+double calculateBalance()
+{
+    ifstream fin("passbook.txt");
+
+    string date, particulars, type, amountStr;
+    double balance = 0;
+
+    while (getline(fin, date, '|') &&
+           getline(fin, particulars, '|') &&
+           getline(fin, type, '|') &&
+           getline(fin, amountStr))
+    {
+        double amount = stod(amountStr);
+
+        if (type == "D")
+            balance += amount;
+        else if (type == "W")
+            balance -= amount;
+    }
+
+    fin.close();
+    return balance;
+}
+
+// Function to post interest
+void postInterest()
+{
+    double balance = calculateBalance();
+
+    cout << "\nCurrent Balance: Rs. "
+         << fixed << setprecision(2) << balance << "\n";
+
+    if (balance <= 0)
+    {
+        cout << "No positive balance available for interest!\n";
+        return;
+    }
+
+    string date;
+
+    cout << "Enter interest posting date (DD-MM-YYYY): ";
+    getline(cin, date);
+
+    double rate = getPositiveNumber(
+        "Enter annual interest rate (%): ");
+
+    double time = getPositiveNumber(
+        "Enter time period (in years): ");
+
+    double interest = (balance * rate * time) / 100;
+
+    cout << "\nInterest Calculated: Rs. "
+         << fixed << setprecision(2) << interest << "\n";
+
+    Entry e;
+    e.date = date;
+    e.particulars = "Interest Credited";
+    e.type = 'D';
+    e.amount = interest;
+
+    post(e);
+
+    cout << "Interest posted successfully!\n";
+}
+
 // Function to display passbook
 void printPassbook()
 {
@@ -57,6 +145,7 @@ void printPassbook()
 
     cout << "\n";
     cout << "================ PASSBOOK ================\n";
+
     cout << left << setw(15) << "Date"
          << setw(25) << "Particulars"
          << setw(12) << "Deposit"
@@ -74,7 +163,7 @@ void printPassbook()
 
         if (type == "D")
             balance += amount;
-        else
+        else if (type == "W")
             balance -= amount;
 
         cout << left << setw(15) << date
@@ -91,11 +180,14 @@ void printPassbook()
                  << setw(12) << fixed << setprecision(2) << amount;
         }
 
-        cout << setw(12) << fixed << setprecision(2) << balance << "\n";
+        cout << setw(12) << fixed << setprecision(2)
+             << balance << "\n";
     }
 
     cout << "-------------------------------------------------------------\n";
-    cout << "Final Balance: Rs. " << fixed << setprecision(2) << balance << "\n";
+
+    cout << "Final Balance: Rs. "
+         << fixed << setprecision(2) << balance << "\n";
 
     fin.close();
 }
@@ -122,16 +214,7 @@ Entry getEntry()
         e.type = toupper(e.type);
     }
 
-    cout << "Enter amount: Rs. ";
-    cin >> e.amount;
-
-    while (e.amount <= 0)
-    {
-        cout << "Amount must be positive. Enter again: ";
-        cin >> e.amount;
-    }
-
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    e.amount = getPositiveNumber("Enter amount: Rs. ");
 
     return e;
 }
@@ -147,9 +230,19 @@ int main()
         cout << "1. Post Single Entry\n";
         cout << "2. Post Multiple Entries\n";
         cout << "3. Display Passbook\n";
-        cout << "4. Exit\n";
+        cout << "4. Post Interest\n";
+        cout << "5. Exit\n";
+
         cout << "Enter choice: ";
         cin >> choice;
+
+        if (cin.fail())
+        {
+            cout << "Invalid choice!\n";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            continue;
+        }
 
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
@@ -166,6 +259,7 @@ int main()
         case 2:
         {
             int n;
+
             cout << "How many entries? ";
             cin >> n;
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
@@ -194,6 +288,10 @@ int main()
             break;
 
         case 4:
+            postInterest();
+            break;
+
+        case 5:
             cout << "Thank you for using Passbook System!\n";
             break;
 
@@ -201,7 +299,7 @@ int main()
             cout << "Invalid choice!\n";
         }
 
-    } while (choice != 4);
+    } while (choice != 5);
 
     return 0;
 }
