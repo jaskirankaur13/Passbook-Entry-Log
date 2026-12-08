@@ -2,15 +2,15 @@
 
 ### A C++ Based Passbook Management System
 
-A simple and user-friendly console-based Passbook Management System developed using **C++**. This project maintains financial transaction records, including deposits and withdrawals, using structures, file handling, function overloading, and vectors.
+A simple, interactive and menu-driven Passbook Management System developed using **C++**. This project maintains financial transaction records, including deposits, withdrawals and interest credits, using structures, file handling, function overloading and vectors.
 
-The system automatically calculates the running balance and displays all transactions in a formatted passbook.
+The system automatically calculates the running balance, posts interest based on the current balance and displays all transactions in a properly formatted passbook.
 
 ---
 
 ## 📌 Project Overview
 
-The Passbook Entry Log is designed to maintain a record of financial transactions.
+The Passbook Entry Log & Interest Posting System is designed to maintain and manage financial transaction records.
 
 Each transaction contains:
 - Date
@@ -18,47 +18,114 @@ Each transaction contains:
 - Transaction Type (Deposit/Withdrawal)
 - Amount
 
-The entries are stored permanently in a text file named `passbook.txt`. Whenever the passbook is displayed, the program reads the stored records and calculates the running balance.
+All transactions are stored permanently in a text file named `passbook.txt`.
+
+The program reads the stored records, calculates the running balance and allows users to calculate and post interest on their current balance.
 
 ## ✨ Features
 
-- **Single Entry:** Add one deposit or withdrawal transaction.
-- **Multiple Entries:** Add multiple transactions at once.
-- **File Handling:** Store transaction records in a text file.
-- **Running Balance:** Automatically calculate the updated balance.
-- **Formatted Passbook:** Display transactions in a proper tabular format.
-- **Input Validation:** Prevent invalid transaction types and non-positive amounts.
-- **Function Overloading:** Use overloaded `post()` functions for single and multiple entries.
+### 1. Single Entry
+Add an individual deposit or withdrawal transaction to the passbook.
+
+### 2. Multiple Entries
+Add multiple transactions at once using a vector.
+
+### 3. Display Passbook
+Read transaction records from the file and display them in a formatted table with the running balance.
+
+### 4. Interest Posting
+Calculate simple interest using the current balance, annual interest rate and time period. The calculated interest is automatically credited to the passbook as a deposit entry.
+
+### 5. Automatic Balance Calculation
+Update the running balance automatically after every transaction.
+
+### 6. Input Validation
+Check transaction types and ensure that entered amounts, interest rates and time periods are positive.
+
+---
 
 ## 🛠️ Technologies Used
 
-- Programming Language: C++
-- Compiler: GCC
-- IDE/Platform: OnlineGDB
-- Storage: Text File (`passbook.txt`)
+- **Programming Language:** C++
+- **Compiler:** GCC
+- **Platform:** OnlineGDB
+- **Storage:** Text File (`passbook.txt`)
 
-## 📚 Concepts Used
+---
+
+## 📚 C++ Concepts Used
 
 | Concept | Application |
 |---|---|
 | Structure | Stores transaction details |
 | File Handling | Reads and writes passbook records |
 | Function Overloading | Handles single and multiple entries |
-| Vector | Stores multiple entries temporarily |
+| Vector | Temporarily stores multiple transactions |
+| Functions | Divides the program into modules |
 | Loops | Repeats menu and transaction operations |
 | Conditional Statements | Identifies deposits and withdrawals |
-| Functions | Divides the program into modules |
 | String Handling | Stores dates and particulars |
+| Input Validation | Checks user inputs |
+
+---
+
+## 💰 Interest Calculation
+
+The system calculates simple interest using the following formula:
+
+**Simple Interest Formula:**
+
+`Interest = (Principal × Rate × Time) / 100`
+
+Where:
+
+- **Principal (P):** Current account balance
+- **Rate (R):** Annual interest rate in percentage
+- **Time (T):** Time period in years
+
+After calculating the interest, the program automatically creates an entry with the particulars **Interest Credited** and adds the interest amount to the passbook balance.
+
+**Example:**
+
+| Description | Amount |
+|---|---:|
+| Current Balance | ₹10,000 |
+| Annual Interest Rate | 5% |
+| Time Period | 1 Year |
+| Interest Earned | ₹500 |
+| Final Balance | ₹10,500 |
+
+*Note: This project uses simple interest calculation, not compound interest.*
+
+---
 
 ## ⚙️ How It Works
 
 1. The user selects an option from the main menu.
 2. Transaction details are entered.
 3. The `post()` function stores the transaction in `passbook.txt`.
-4. For multiple entries, the overloaded function processes a vector of entries.
-5. The `printPassbook()` function reads the stored file.
-6. The program calculates the running balance.
-7. All transactions are displayed in a formatted passbook.
+4. For multiple transactions, the overloaded `post()` function processes a vector of entries.
+5. The `calculateBalance()` function reads the file and calculates the current balance.
+6. The `postInterest()` function calculates interest and stores it as a deposit entry.
+7. The `printPassbook()` function displays all transactions with their updated running balance.
+
+---
+
+## 📋 Main Menu
+
+```text
+===== PASSBOOK ENTRY LOG =====
+
+1. Post Single Entry
+2. Post Multiple Entries
+3. Display Passbook
+4. Post Interest
+5. Exit
+
+Enter choice:
+```
+
+---
 
 ## 📂 Project Structure
 
@@ -72,71 +139,84 @@ Passbook-Entry-Log/
 └── passbook.txt
 ```
 
-**Note:** `passbook.txt` is generated automatically when transactions are posted. It is a runtime data file and does not need to be uploaded initially.
+**Note:** The `passbook.txt` file is created automatically when transactions are posted. It stores the transaction records.
+
+---
 
 ## 💻 Sample Output
+
+### Interest Posting
 
 ```text
 ===== PASSBOOK ENTRY LOG =====
 
-1. Post Single Entry
-2. Post Multiple Entries
-3. Display Passbook
-4. Exit
+4. Post Interest
 
-Enter choice: 1
+Current Balance: Rs. 10000.00
 
-Enter date (DD-MM-YYYY): 08-12-2026
-Enter particulars: College Fees
-Enter type (D for Deposit / W for Withdrawal): W
-Enter amount: Rs. 2000
+Enter interest posting date (DD-MM-YYYY):
+08-12-2026
 
-Entry posted successfully!
+Enter annual interest rate (%): 5
+
+Enter time period (in years): 1
+
+Interest Calculated: Rs. 500.00
+
+Interest posted successfully!
 ```
 
-### Passbook Display
+### Updated Passbook
 
 ```text
 ================ PASSBOOK ================
 
 Date           Particulars       Deposit    Withdraw   Balance
 -------------------------------------------------------------
-08-12-2026     Scholarship       5000.00       0.00    5000.00
-08-12-2026     College Fees         0.00    2000.00    3000.00
+08-12-2026     Initial Deposit    10000.00       0.00  10000.00
+08-12-2026     Interest Credited    500.00       0.00  10500.00
 -------------------------------------------------------------
-Final Balance: Rs. 3000.00
+Final Balance: Rs. 10500.00
 ```
 
 *Sample values are illustrative.*
 
-## ▶️ How to Run
+---
+
+## ▶️ How to Run the Project
 
 You can run this project using an online C++ compiler.
 
-1. Open [OnlineGDB](https://www.onlinegdb.com/online_c++_compiler).
+1. Open [OnlineGDB C++ Compiler](https://www.onlinegdb.com/online_c++_compiler).
 2. Select C++ as the programming language.
-3. Copy the code from `main.cpp`.
-4. Paste it into the editor.
+3. Copy the source code from `main.cpp`.
+4. Paste the code into the editor.
 5. Click the Run button.
 6. Follow the menu instructions.
 
+---
+
 ## 🚀 Future Improvements
 
-- Add interest calculation and posting functionality.
+- Add compound interest calculation.
 - Add transaction search functionality.
 - Add transaction editing and deletion.
-- Improve data validation.
 - Introduce a graphical user interface (GUI).
+- Add transaction history filtering.
+- Improve date validation and duplicate interest prevention.
+
+---
 
 ## 🎯 Learning Outcomes
 
 Through this project, I learned how to:
 
-- Work with structures in C++.
+- Create and use structures in C++.
 - Perform file handling operations.
 - Implement function overloading.
 - Use vectors for managing multiple records.
-- Apply logical conditions and loops.
+- Calculate and post simple interest.
+- Maintain a running balance.
 - Develop a menu-driven application.
 
 ---
@@ -147,9 +227,9 @@ Through this project, I learned how to:
 
 B.Tech – Artificial Intelligence & Data Science
 
-### Project: Passbook Entry Log & Interest Posting
+**Project:** Passbook Entry Log & Interest Posting
 
-*Developed as a C++ programming project to demonstrate file handling, structures, and function overloading.*
+*Developed as an academic C++ project to demonstrate programming fundamentals, file handling, structures, function overloading and interest calculation.*
 
 ---
 
